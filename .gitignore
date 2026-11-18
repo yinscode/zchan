@@ -4,3 +4,6 @@
 /video
 deploy/dist/
 /data
+/motion/node_modules
+/motion/out
+/motion/public/vo

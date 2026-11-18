@@ -1,5 +1,7 @@
 # Two-minute video script
 
+A 75-second motion-graphics version, animated rather than recorded, is in [`motion/`](../motion/README.md). The script below is for a two-minute screen recording.
+
 Seven shots, about 265 words of voice-over (two minutes at ElevenLabs' default pace). Record the screen first, then fit the voice-over to it. Cut every block wait; the voice-over says the steps wait for a block, the video doesn't need to show it.
 
 ## Before recording
