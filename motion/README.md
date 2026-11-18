@@ -23,7 +23,7 @@ On macOS, rendering uses the installed Google Chrome (`remotion.config.ts`). Els
 | # | Time | Scene | Voice-over (also the caption) |
 |---|---|---|---|
 | 1 | 0–7 s | Overview: the mark, one line, three points | Zchan: instant, private payments on Zcash, for AI agents and for the checkout. |
-| 2 | 7–17 s | Side by side: the same five payments today (five public transactions, 50,000 zat in fees) and with Zchan (one channel, payments off-chain) | Today, every payment is its own public transaction, with its own fee. With Zchan, payments move over one channel, off-chain. |
+| 2 | 7–17 s | Side by side: the same five payments today (a 75-second block each: 6:15, five public transactions, 50,000 zat in fees) and with Zchan (85 ms over one channel, off-chain) | Today, every payment waits for its own block and fee, in public. With Zchan, the same payments finish in milliseconds. |
 | 3 | 17–24 s | The solver's channels to the merchants draw in | The solver keeps a channel to each merchant, so one channel pays them all. |
 | 4 | 24–36 s | Six payments through the solver; the chain stays still | Each payment is a newly signed channel state: seventeen milliseconds, no block, no network fee, over x402 or MPP. |
 | 5 | 36–44 s | Use cases for agents and for commerce | That opens up anything priced below an on-chain fee, for agents and for people. |
