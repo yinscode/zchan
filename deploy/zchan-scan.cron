@@ -1,0 +1,5 @@
+# Daily shielded scan for the house and solver wallets. A pruned node keeps about 7.5 days
+# of blocks; a wallet that falls further behind can't update its notes. The playground
+# scans the house when it is used and the solver only when it opens channels, so this keeps
+# both inside the window when they are idle.
+17 4 * * * root . /etc/zchan/env && for d in playground/house solver; do runuser -u zchan -- /opt/zchan/bin/zchan-agent notes --data /var/lib/zchan/$d --node "$ZCHAN_NODE_URL" >/dev/null 2>&1 || logger -t zchan-scan "scan failed: $d"; done

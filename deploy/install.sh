@@ -55,6 +55,7 @@ install -m 755 run.sh /opt/zchan/run.sh
 install -m 644 upstream.py /opt/zchan/upstream.py
 cp -r site/. /var/www/zchan/ && chmod -R a+rX /var/www/zchan
 install -m 644 'zchan@.service' /etc/systemd/system/
+install -m 644 zchan-scan.cron /etc/cron.d/zchan-scan
 
 # Caddy serves HTTPS and gets its own certificate.
 if ! command -v caddy >/dev/null; then

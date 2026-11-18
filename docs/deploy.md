@@ -111,3 +111,5 @@ curl -s -X POST localhost:7100/admin/merchants -H "X-Admin-Token: $ZCHAN_ADMIN_T
 ```
 
 At testnet's recent pace of about 25 seconds a block, 40,000 blocks is about 11 days.
+
+**Daily wallet scan.** `install.sh` installs `/etc/cron.d/zchan-scan`, which scans the house and solver wallets to the tip every day at 04:17 UTC and logs failures as `zchan-scan` (`journalctl -t zchan-scan`). A pruned node keeps only recent blocks (about 7.5 days with `tx_retention = 30000`). A wallet that falls further behind can't update its shielded notes, and the solver otherwise scans only when it opens channels. Pruned Zakura 1.8 nodes also drop the transparent address index, so fund the house and the solver by paying their Ironwood addresses (`zchan-agent request`), not from a faucet's transparent coins.

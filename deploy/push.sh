@@ -47,7 +47,7 @@ else
   cp deploy/dist/zchan-* "$B/bin/"
 fi
 stage_site "$B/site"
-cp deploy/run.sh deploy/install.sh 'deploy/zchan@.service' deploy/Caddyfile scripts/upstream.py "$B/"
+cp deploy/run.sh deploy/install.sh 'deploy/zchan@.service' deploy/zchan-scan.cron deploy/Caddyfile scripts/upstream.py "$B/"
 if [ "${MOVE_DATA:-0}" = 1 ]; then
   if pgrep -f 'zchan-(solver|merchant|playground) --data .*\.demo/testnet' >/dev/null; then
     echo "the local testnet services are still running; stop them first so the wallets never run in two places" >&2
