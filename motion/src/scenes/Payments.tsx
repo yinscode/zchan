@@ -13,8 +13,8 @@ export const PAYMENTS: { m: number; price: number; proto: "x402" | "MPP" }[] = [
   { m: 0, price: 5000, proto: "x402" },
   { m: 2, price: 3000, proto: "MPP" },
 ];
-const START = 30;
-const EVERY = 60;
+export const START = 24;
+export const EVERY = 52;
 // 402 from the merchant, quote from the solver, the agent signs (the dot's first leg),
 // the solver pays the merchant (its second leg), then the merchant serves.
 const STEPS = [
@@ -32,7 +32,7 @@ export const Payments: React.FC = () => {
   const got = [0, 1, 2].map((m) => done.filter((p) => p.m === m).reduce((s, p) => s + p.price, 0));
   const cur = Math.max(-1, Math.min(PAYMENTS.length - 1, Math.floor((f - START) / EVERY)));
   const t = f - START - EVERY * cur;
-  const active = cur >= 0 && t < 56;
+  const active = cur >= 0 && t < EVERY;
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>

@@ -10,7 +10,7 @@ export const Root: React.FC = () => (
     fps={30}
     width={1920}
     height={1080}
-    // captions: subtitles for muted viewing; vo: play public/vo/01.mp3 … 08.mp3, one per beat.
-    defaultProps={{ captions: true, vo: false, ticks: true }}
+    // captions: subtitles for muted viewing; vo: play public/vo/01.mp3 … 10.mp3, one per beat; music: the background track.
+    defaultProps={{ captions: true, vo: false, ticks: true, music: true }}
   />
 );

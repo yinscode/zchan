@@ -1,10 +1,12 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { C, SANS, fade } from "./theme";
-import { Problem } from "./scenes/Problem";
-import { Brand } from "./scenes/Brand";
+import { Intro } from "./scenes/Intro";
+import { Problem, PAY } from "./scenes/Problem";
 import { Topology } from "./scenes/Topology";
-import { Payments, PAYMENTS } from "./scenes/Payments";
+import { Payments, PAYMENTS, START, EVERY } from "./scenes/Payments";
+import { UseCases } from "./scenes/UseCases";
+import { Checkout, APPROVE } from "./scenes/Checkout";
 import { Proxy } from "./scenes/Proxy";
 import { Assistant } from "./scenes/Assistant";
 import { Settle } from "./scenes/Settle";
@@ -12,40 +14,33 @@ import { EndCard } from "./scenes/EndCard";
 
 const S = 30; // fps
 
-/** The eight beats: when each starts and ends, and its voice-over line (also the caption). */
-export const BEATS = [
-  { from: 0, to: 7, vo: "AI agents pay per request. On a blockchain, that's one public transaction per payment." },
-  { from: 7, to: 14, vo: "Fees add up, and everyone can see them. Zchan makes it one channel." },
-  { from: 14, to: 24, vo: "An agent funds one channel to a solver. The solver keeps one channel to each merchant." },
-  { from: 24, to: 38, vo: "Each payment is a newly signed channel state: seventeen milliseconds, no block, no network fee, over x402 or MPP." },
-  { from: 38, to: 48, vo: "Any API goes behind payment with one command, and no code changes." },
-  { from: 48, to: 58, vo: "Assistants pay through an MCP server, under a price cap and a budget the model can't raise." },
-  { from: 58, to: 68, vo: "At the end, one close settles everything, back to shielded Zcash. The chain sees a channel, not the payments." },
-  { from: 68, to: 75, vo: "Funds can always come back. Try it at zchan.cash." },
+/** The beats: each scene, when it runs (in seconds), and its voice-over line (also its caption). */
+export const BEATS: { from: number; to: number; scene: React.FC; vo: string }[] = [
+  { from: 0, to: 7, scene: Intro, vo: "Zchan: instant, private payments on Zcash, for AI agents and for the checkout." },
+  { from: 7, to: 15, scene: Problem, vo: "Today, every payment is its own public transaction, with its own fee." },
+  { from: 15, to: 24, scene: Topology, vo: "With Zchan, you fund one channel to a solver, and the solver keeps a channel to each merchant." },
+  { from: 24, to: 36, scene: Payments, vo: "Each payment is a newly signed channel state: seventeen milliseconds, no block, no network fee, over x402 or MPP." },
+  { from: 36, to: 44, scene: UseCases, vo: "That opens up anything priced below an on-chain fee, for agents and for people." },
+  { from: 44, to: 55, scene: Checkout, vo: "At the counter, the till shows a QR code. Your phone shows the amount and fee, and pays when you approve." },
+  { from: 55, to: 63, scene: Proxy, vo: "Any API goes behind payment with one command, and no code changes." },
+  { from: 63, to: 72, scene: Assistant, vo: "Assistants pay over MCP, under a price cap and a budget the model can't raise." },
+  { from: 72, to: 81, scene: Settle, vo: "One close settles everything, back to shielded Zcash. The chain sees a channel, not the payments." },
+  { from: 81, to: 88, scene: EndCard, vo: "Funds can always come back. Try it at zchan.cash." },
 ];
 
-export const TOTAL = 75 * S;
+export const TOTAL = 88 * S;
 
-/** Where the scenes start, in frames. The problem runs through beat 2 until the cut to the mark. */
-const SCENES: [number, number, React.FC][] = [
-  [0, 11 * S, Problem],
-  [11 * S, 14 * S, Brand],
-  [14 * S, 24 * S, Topology],
-  [24 * S, 38 * S, Payments],
-  [38 * S, 48 * S, Proxy],
-  [48 * S, 58 * S, Assistant],
-  [58 * S, 68 * S, Settle],
-  [68 * S, 75 * S, EndCard],
-];
+const at = (scene: React.FC) => BEATS.find((b) => b.scene === scene)!.from * S;
 
 /** Frames, from the start of the video, at which a payment ticks. */
 const TICKS = [
-  ...[25, 55, 85, 115, 145].map((f) => f + 22),
-  14 * S + 95,
-  ...PAYMENTS.map((_, i) => 24 * S + 30 + 60 * i + 36),
-  38 * S + 172,
-  48 * S + 75,
-  58 * S + 80,
+  ...PAY.map((p) => at(Problem) + p + 22),
+  at(Topology) + 95,
+  ...PAYMENTS.map((_, i) => at(Payments) + START + EVERY * i + 36),
+  at(Checkout) + APPROVE + 30,
+  at(Proxy) + 128,
+  at(Assistant) + 70,
+  at(Settle) + 80,
 ];
 
 const Caption: React.FC<{ text: string; len: number }> = ({ text, len }) => {
@@ -59,26 +54,33 @@ const Caption: React.FC<{ text: string; len: number }> = ({ text, len }) => {
   );
 };
 
-export const Video: React.FC<{ captions: boolean; vo: boolean; ticks: boolean }> = ({ captions, vo, ticks }) => (
-  <AbsoluteFill style={{ background: C.bg, fontFamily: SANS }}>
-    {SCENES.map(([from, to, Scene]) => (
-      <Sequence key={from} from={from} durationInFrames={to - from} layout="none">
-        <AbsoluteFill>
-          <Scene />
-        </AbsoluteFill>
-      </Sequence>
-    ))}
-    {BEATS.map((b, i) => (
-      <Sequence key={i} from={b.from * S} durationInFrames={(b.to - b.from) * S} layout="none">
-        {captions && <Caption text={b.vo} len={(b.to - b.from) * S} />}
-        {vo && <Audio src={staticFile(`vo/${String(i + 1).padStart(2, "0")}.mp3`)} />}
-      </Sequence>
-    ))}
-    {ticks &&
-      TICKS.map((f) => (
-        <Sequence key={f} from={f} durationInFrames={6} layout="none">
-          <Audio src={staticFile("tick.wav")} volume={0.35} />
-        </Sequence>
-      ))}
-  </AbsoluteFill>
-);
+export const Video: React.FC<{ captions: boolean; vo: boolean; ticks: boolean; music: boolean }> = ({ captions, vo, ticks, music }) => {
+  // Music sits lower under a voice-over, and fades over the first and last two seconds.
+  const level = vo ? 0.22 : 0.5;
+  const musicVolume = (f: number) =>
+    level * interpolate(f, [0, 2 * S, TOTAL - 2 * S, TOTAL], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: C.bg, fontFamily: SANS }}>
+      {BEATS.map((b, i) => {
+        const Scene = b.scene;
+        const len = (b.to - b.from) * S;
+        return (
+          <Sequence key={i} from={b.from * S} durationInFrames={len} layout="none">
+            <AbsoluteFill>
+              <Scene />
+            </AbsoluteFill>
+            {captions && <Caption text={b.vo} len={len} />}
+            {vo && <Audio src={staticFile(`vo/${String(i + 1).padStart(2, "0")}.mp3`)} />}
+          </Sequence>
+        );
+      })}
+      {music && <Audio src={staticFile("music.mp3")} volume={musicVolume} />}
+      {ticks &&
+        TICKS.map((f) => (
+          <Sequence key={f} from={f} durationInFrames={6} layout="none">
+            <Audio src={staticFile("tick.wav")} volume={0.35} />
+          </Sequence>
+        ))}
+    </AbsoluteFill>
+  );
+};

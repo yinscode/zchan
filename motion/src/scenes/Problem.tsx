@@ -2,16 +2,15 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Block, Box, C, Dot, Heading, Label, MONO, SANS, fade, lerp, tween } from "../theme";
 
-// Five payments, each its own public transaction with its own fee (0–7 s),
-// then the tally (7–11 s).
-const PAY = [25, 55, 85, 115, 145];
+// Five payments, each its own public transaction with its own fee, then the tally.
+export const PAY = [20, 42, 64, 86, 108];
 const A = { x: 360, y: 450 };
 const B = { x: 1560, y: 450 };
 
 export const Problem: React.FC = () => {
   const f = useCurrentFrame();
-  const tally = tween(f, 215, 240);
-  const out = fade(f, 0, 330, 1, 14);
+  const tally = tween(f, 150, 172);
+  const out = fade(f, 0, 240, 1, 14);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: out }}>
       <Heading label="Today" title="Every payment is a transaction." at={4} />

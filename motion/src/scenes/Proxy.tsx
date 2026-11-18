@@ -7,8 +7,8 @@ const CMD = [
   "    --upstream http://localhost:3000 \\",
   "    --routes '/api/forecast=2000'",
 ];
-const TYPE_FROM = 12;
-const TYPE_TO = 110;
+const TYPE_FROM = 10;
+const TYPE_TO = 78;
 
 /** The command, typed out character by character. */
 const typed = (f: number) => {
@@ -38,7 +38,7 @@ const Row: React.FC<{ at: number; req: string; steps: { at: number; text: string
 
 export const Proxy: React.FC = () => {
   const f = useCurrentFrame();
-  const frame = tween(f, 118, 136);
+  const frame = tween(f, 84, 100);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: fade(f, 0) }}>
       <Heading label="Proxy mode" title="Any API, behind payment, in one command." at={4} />
@@ -58,7 +58,7 @@ export const Proxy: React.FC = () => {
           {typed(f)}
           <span style={{ opacity: f < TYPE_TO + 6 && Math.floor(f / 8) % 2 === 0 ? 1 : 0, color: C.gold }}>▍</span>
         </pre>
-        <div style={{ marginTop: 14, font: `400 22px/1.4 ${MONO}`, color: C.sage, opacity: fade(f, 120) }}>
+        <div style={{ marginTop: 14, font: `400 22px/1.4 ${MONO}`, color: C.sage, opacity: fade(f, 84) }}>
           listening · /api/forecast priced at 2,000 zat
         </div>
       </div>
@@ -90,15 +90,15 @@ export const Proxy: React.FC = () => {
       <div style={{ position: "absolute", left: 120, top: 610, display: "flex", flexDirection: "column", gap: 26 }}>
         <Row
           f={f}
-          at={146}
+          at={106}
           req="GET /api/forecast"
           steps={[
-            { at: 158, text: "402 · 2,000 zat", gold: true },
-            { at: 172, text: "paid" },
-            { at: 192, text: '200 {"tempC": 21}' },
+            { at: 116, text: "402 · 2,000 zat", gold: true },
+            { at: 128, text: "paid" },
+            { at: 144, text: '200 {"tempC": 21}' },
           ]}
         />
-        <Row f={f} at={214} req="GET /health" steps={[{ at: 226, text: "200 · free" }]} />
+        <Row f={f} at={162} req="GET /health" steps={[{ at: 172, text: "200 · free" }]} />
       </div>
     </div>
   );
