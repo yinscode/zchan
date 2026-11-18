@@ -24,7 +24,7 @@ export const BEATS: { from: number; to: number; scene: React.FC; vo: string }[] 
   { from: 44, to: 55, scene: Checkout, vo: "At the counter, the till shows a QR code. Your phone shows the amount and fee, and pays when you approve." },
   { from: 55, to: 63, scene: Proxy, vo: "Any API goes behind payment with one command, and no code changes." },
   { from: 63, to: 72, scene: Assistant, vo: "Assistants pay over MCP, under a price cap and a budget the model can't raise." },
-  { from: 72, to: 81, scene: Settle, vo: "One close settles everything, back to shielded Zcash. The chain sees a channel, not the payments." },
+  { from: 72, to: 81, scene: Settle, vo: "One close settles everything, back to shielded Zcash. However many payments, the chain sees just two transactions." },
   { from: 81, to: 88, scene: EndCard, vo: "Funds can always come back. Try it at zchan.cash." },
 ];
 

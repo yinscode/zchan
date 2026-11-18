@@ -5,6 +5,13 @@ import { CHAIN_Y, Diagram } from "./diagram";
 
 const OPEN = { x: 120, title: "open", lines: ["agent → solver", "100,000 zat"], drop: 1, tone: "rgba(244,188,69,.6)" };
 
+// The closing statement: the payment count climbs by tens while the transactions stay at two.
+const BIG = 134;
+const COUNTS = [6, 60, 600, 6_000, 60_000];
+const STEP_FROM = 158;
+const STEP = 10;
+const ANY = STEP_FROM + STEP * COUNTS.length;
+
 /** A shielded note: its amount blurs out of sight. */
 const Note: React.FC<{ f: number; at: number; to: string; amount: string }> = ({ f, at, to, amount }) => {
   const blur = tween(f, at + 20, at + 50);
@@ -25,10 +32,13 @@ const Note: React.FC<{ f: number; at: number; to: string; amount: string }> = ({
 export const Settle: React.FC = () => {
   const f = useCurrentFrame();
   const collapse = tween(f, 16, 60, 1, 0);
-  const big = tween(f, 170, 196);
+  const big = tween(f, BIG, BIG + 22);
+  const step = Math.max(0, Math.min(COUNTS.length - 1, Math.floor((f - STEP_FROM) / STEP) + 1));
+  const bump = f >= STEP_FROM ? 1 - tween(f, STEP_FROM + STEP * (step - 1), STEP_FROM + STEP * (step - 1) + 8) : 0;
+  const any = tween(f, ANY, ANY + 14);
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.94 * big }}>
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - big }}>
         <Heading label="Settle" title="One close settles every payment." at={2} />
         <Diagram
           agentSub="paid 22,600 zat"
@@ -52,16 +62,34 @@ export const Settle: React.FC = () => {
       </div>
       <div
         style={{
-          position: "absolute", left: 0, right: 0, top: 400, display: "flex", flexDirection: "column", alignItems: "center", gap: 26,
+          position: "absolute", left: 0, right: 0, top: 300, display: "flex", flexDirection: "column", alignItems: "center", gap: 40,
           opacity: big, transform: `translateY(${(1 - big) * 16}px)`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "baseline", gap: 40, font: `500 96px/1 ${SANS}`, letterSpacing: "-0.04em", color: C.fg }}>
-          <span>6 payments</span>
-          <span style={{ color: C.fg3, fontWeight: 300 }}>·</span>
-          <span style={{ color: C.gold }}>2 transactions</span>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 70 }}>
+          <div style={{ width: 620, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+            <span style={{ font: `500 120px/1 ${MONO}`, color: C.fg, fontVariantNumeric: "tabular-nums", transform: `scale(${1 + 0.06 * bump})` }}>
+              {COUNTS[step].toLocaleString("en-US")}
+            </span>
+            <span style={{ font: `400 34px/1 ${SANS}`, color: C.fg2 }}>payments</span>
+          </div>
+          <span style={{ font: `300 100px/1 ${SANS}`, color: C.fg3, marginTop: 6 }}>→</span>
+          <div style={{ width: 620, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+            <span style={{ font: `500 120px/1 ${MONO}`, color: C.gold }}>2</span>
+            <span style={{ font: `400 34px/1 ${SANS}`, color: C.fg2 }}>transactions</span>
+            <div style={{ display: "flex", gap: 14, marginTop: 8 }}>
+              {["open", "close"].map((t) => (
+                <span key={t} style={{ padding: "8px 18px", borderRadius: 9, border: `1.5px solid rgba(244,188,69,.6)`, font: `500 22px/1 ${MONO}`, color: C.fg }}>{t}</span>
+              ))}
+            </div>
+          </div>
         </div>
-        <Label size={22} color={C.sage}>The chain sees a channel, not the payments.</Label>
+        <div style={{ opacity: any, transform: `translateY(${(1 - any) * 10}px)`, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+          <div style={{ font: `500 44px/1.2 ${SANS}`, letterSpacing: "-0.02em", color: C.fg }}>
+            Any number of payments. <span style={{ color: C.gold }}>Only the open and the close reach the chain.</span>
+          </div>
+          <Label size={20} color={C.sage}>The chain sees a channel, not the payments.</Label>
+        </div>
       </div>
     </div>
   );

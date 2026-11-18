@@ -30,7 +30,7 @@ On macOS, rendering uses the installed Google Chrome (`remotion.config.ts`). Els
 | 6 | 44–55 s | POS checkout: QR on the till, approve on the phone, paid | At the counter, the till shows a QR code. Your phone shows the amount and fee, and pays when you approve. |
 | 7 | 55–63 s | Proxy mode puts an API behind payment | Any API goes behind payment with one command, and no code changes. |
 | 8 | 63–72 s | An assistant pays over MCP; the cap stops a costly call | Assistants pay over MCP, under a price cap and a budget the model can't raise. |
-| 9 | 72–81 s | The close settles everything to shielded notes | One close settles everything, back to shielded Zcash. The chain sees a channel, not the payments. |
+| 9 | 72–81 s | The close settles everything to shielded notes; the payment count climbs from 6 to 60,000 while the transactions stay at two (open and close) | One close settles everything, back to shielded Zcash. However many payments, the chain sees just two transactions. |
 | 10 | 81–88 s | The refund guarantee and the end card | Funds can always come back. Try it at zchan.cash. |
 
 The lines live in `src/Video.tsx` (`BEATS`). Changing one there changes its caption too.
