@@ -23,8 +23,8 @@ On macOS, rendering uses the installed Google Chrome (`remotion.config.ts`). Els
 | # | Time | Scene | Voice-over (also the caption) |
 |---|---|---|---|
 | 1 | 0–7 s | Overview: the mark, one line, three points | Zchan: instant, private payments on Zcash, for AI agents and for the checkout. |
-| 2 | 7–15 s | Five payments, five public transactions, the fee tally | Today, every payment is its own public transaction, with its own fee. |
-| 3 | 15–24 s | The channels draw in; the open is the only transaction | With Zchan, you fund one channel to a solver, and the solver keeps a channel to each merchant. |
+| 2 | 7–17 s | Side by side: the same five payments today (five public transactions, 50,000 zat in fees) and with Zchan (one channel, payments off-chain) | Today, every payment is its own public transaction, with its own fee. With Zchan, payments move over one channel, off-chain. |
+| 3 | 17–24 s | The solver's channels to the merchants draw in | The solver keeps a channel to each merchant, so one channel pays them all. |
 | 4 | 24–36 s | Six payments through the solver; the chain stays still | Each payment is a newly signed channel state: seventeen milliseconds, no block, no network fee, over x402 or MPP. |
 | 5 | 36–44 s | Use cases for agents and for commerce | That opens up anything priced below an on-chain fee, for agents and for people. |
 | 6 | 44–55 s | POS checkout: QR on the till, approve on the phone, paid | At the counter, the till shows a QR code. Your phone shows the amount and fee, and pays when you approve. |
@@ -39,7 +39,7 @@ The lines live in `src/Video.tsx` (`BEATS`). Changing one there changes its capt
 
 Generate one clip per beat, so each line starts with its scene however fast the voice reads:
 1. In ElevenLabs, generate each beat's line as its own clip. Spell out what should be spoken differently from how it's written: "A-I", "x four-oh-two", "M-P-P", "M-C-P", "A-P-I", "Q-R", "zchan dot cash".
-2. Keep each clip a little under its beat's length (beat 1 under about 6.5 s, beat 4 under about 11.5 s). A clip that runs over is cut off when the next beat starts.
+2. Keep each clip a little under its beat's length (beat 1 under about 6.5 s, beat 2 under about 9.5 s, beat 4 under about 11.5 s). A clip that runs over is cut off when the next beat starts.
 3. Save them as `public/vo/01.mp3` through `public/vo/10.mp3`. Git ignores this folder.
 4. Render with the voice-over and without captions:
 
@@ -51,7 +51,7 @@ To keep the captions as well, render with `--props='{"vo":true}'`. Payments play
 
 ## Music
 
-`public/music.mp3` is an original ambient track made by `scripts/music.py` (Am9, Fmaj7, Cmaj7, G6 at 96 bpm: a pad, a sub bass, a plucked arpeggio and a soft pulse), so it carries no licence. It plays at half volume, and at about a fifth under a voice-over, fading in and out over two seconds. Turn it off with `"music":false`, or remake it at another length:
+`public/music.mp3` is an original ambient track made by `scripts/music.py` (Am9, Fmaj7, Cmaj7, G6 at 96 bpm: a pad, a sub bass, a plucked arpeggio and a soft pulse), so it carries no licence. It's normalized to -16 LUFS and plays at 0.85 volume, dropping to 0.3 under a voice-over, fading in and out over two seconds. Turn it off with `"music":false`, or remake it at another length:
 
 ```bash
 python3 scripts/music.py 88 public/music.mp3

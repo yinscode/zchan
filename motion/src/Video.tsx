@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { C, SANS, fade } from "./theme";
 import { Intro } from "./scenes/Intro";
-import { Problem, PAY } from "./scenes/Problem";
+import { Compare, PAY } from "./scenes/Compare";
 import { Topology } from "./scenes/Topology";
 import { Payments, PAYMENTS, START, EVERY } from "./scenes/Payments";
 import { UseCases } from "./scenes/UseCases";
@@ -17,8 +17,8 @@ const S = 30; // fps
 /** The beats: each scene, when it runs (in seconds), and its voice-over line (also its caption). */
 export const BEATS: { from: number; to: number; scene: React.FC; vo: string }[] = [
   { from: 0, to: 7, scene: Intro, vo: "Zchan: instant, private payments on Zcash, for AI agents and for the checkout." },
-  { from: 7, to: 15, scene: Problem, vo: "Today, every payment is its own public transaction, with its own fee." },
-  { from: 15, to: 24, scene: Topology, vo: "With Zchan, you fund one channel to a solver, and the solver keeps a channel to each merchant." },
+  { from: 7, to: 17, scene: Compare, vo: "Today, every payment is its own public transaction, with its own fee. With Zchan, payments move over one channel, off-chain." },
+  { from: 17, to: 24, scene: Topology, vo: "The solver keeps a channel to each merchant, so one channel pays them all." },
   { from: 24, to: 36, scene: Payments, vo: "Each payment is a newly signed channel state: seventeen milliseconds, no block, no network fee, over x402 or MPP." },
   { from: 36, to: 44, scene: UseCases, vo: "That opens up anything priced below an on-chain fee, for agents and for people." },
   { from: 44, to: 55, scene: Checkout, vo: "At the counter, the till shows a QR code. Your phone shows the amount and fee, and pays when you approve." },
@@ -34,8 +34,8 @@ const at = (scene: React.FC) => BEATS.find((b) => b.scene === scene)!.from * S;
 
 /** Frames, from the start of the video, at which a payment ticks. */
 const TICKS = [
-  ...PAY.map((p) => at(Problem) + p + 22),
-  at(Topology) + 95,
+  ...PAY.map((p) => at(Compare) + p + 22),
+  at(Topology) + 57,
   ...PAYMENTS.map((_, i) => at(Payments) + START + EVERY * i + 36),
   at(Checkout) + APPROVE + 30,
   at(Proxy) + 128,
@@ -56,7 +56,7 @@ const Caption: React.FC<{ text: string; len: number }> = ({ text, len }) => {
 
 export const Video: React.FC<{ captions: boolean; vo: boolean; ticks: boolean; music: boolean }> = ({ captions, vo, ticks, music }) => {
   // Music sits lower under a voice-over, and fades over the first and last two seconds.
-  const level = vo ? 0.22 : 0.5;
+  const level = vo ? 0.3 : 0.85;
   const musicVolume = (f: number) =>
     level * interpolate(f, [0, 2 * S, TOTAL - 2 * S, TOTAL], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (

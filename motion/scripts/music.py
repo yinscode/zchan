@@ -2,7 +2,7 @@
 
 Am9 – Fmaj7 – Cmaj7 – G6 at 96 bpm, two bars a chord: a soft pad, a sub bass, a plucked
 arpeggio from 7 s and a quiet pulse from 15 s, fading out at the end. Pure Python (no numpy);
-ffmpeg adds the stereo room and encodes.
+ffmpeg adds the stereo room, normalizes to -16 LUFS and encodes.
 
     python3 scripts/music.py 88 public/music.mp3
 """
@@ -112,7 +112,7 @@ with tempfile.TemporaryDirectory() as d:
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-af",
          "aresample=44100,aecho=0.8:0.6:60|130:0.25|0.18,pan=stereo|c0=c0|c1=c0,"
-         "aecho=0.9:0.7:23:0.12,extrastereo=m=1.6,alimiter=limit=0.9",
+         "aecho=0.9:0.7:23:0.12,extrastereo=m=1.6,loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.9",
          "-codec:a", "libmp3lame", "-q:a", "3", OUT],
         check=True,
     )
