@@ -15,17 +15,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${HOST:?set HOST, e.g. root@203.0.113.5}"
 
-# The public site: landing page, playground page, docs (the viewer and its markdown),
-# status page, shared stylesheet and social preview.
-DOCS=(quickstart agents use-cases design x402-zchannel mpp-zchannel security privacy demo deploy testnet)
-stage_site() {
-  mkdir -p "$1/docs" "$1/status"
-  cp site/index.html site/base.css site/og.png "$1/"
-  cp crates/zchan/src/playground.html "$1/play.html"
-  cp site/docs/index.html "$1/docs/"
-  cp site/status/index.html "$1/status/"
-  for d in "${DOCS[@]}"; do cp "docs/$d.md" "$1/docs/"; done
-}
+# The public site (deploy/stage-site.sh): landing, playground, docs and status pages.
+stage_site() { deploy/stage-site.sh "$1"; }
 
 if [ "${SITE_ONLY:-0}" = 1 ]; then
   S=$(mktemp -d)

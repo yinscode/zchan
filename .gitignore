@@ -7,3 +7,5 @@ deploy/dist/
 /motion/node_modules
 /motion/out
 /motion/public/vo
+deploy/fly/.stage/
+deploy/vercel/.stage/

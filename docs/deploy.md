@@ -7,6 +7,8 @@ One server runs everything:
 
 Caddy serves HTTPS and gets its certificate on its own. Only ports 80 and 443 are public.
 
+To host it with no server at all (the services on Fly.io, the pages on Vercel, the chain from a public lightwalletd server), see [deploy/fly](../deploy/fly/README.md).
+
 The kit is in `deploy/`:
 
 | File | What it does |

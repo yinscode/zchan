@@ -1,0 +1,17 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+# Fly's proxy terminates TLS and forwards here. Only the playground's API is public;
+# the solver and merchants stay on localhost. The pages are served by Vercel.
+:8080 {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8088
+	}
+	handle {
+		respond "Not found" 404
+	}
+}
