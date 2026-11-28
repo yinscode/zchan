@@ -18,13 +18,12 @@ use zchan_tx::{
     wallet::Wallet,
 };
 
+use zchan_tx::node::TESTNET_GENESIS;
+
 use crate::{
     store::{self, Store},
     Error, Result,
 };
-
-/// Zcash testnet's genesis block hash.
-const TESTNET_GENESIS: &str = "05a60a92d99d85997cce3b87616c089f6124d7342af37106edc76126334a2c38";
 
 /// Options for every role; each binary reads the ones it uses.
 #[derive(Clone, Debug)]

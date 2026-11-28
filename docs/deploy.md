@@ -20,7 +20,7 @@ The kit is in `deploy/`:
 
 ## What the server needs
 
-- **Where:** the droplet that runs the testnet node is the best place. The services reach the node on localhost, so no tunnel is needed. A separate droplet works too; point `NODE_URL` at the node.
+- **Where:** the droplet that runs the testnet node is the best place. The services reach the node on localhost, so no tunnel is needed. A separate droplet works too; point `NODE_URL` at the node. With no node at all, set `NODE_URL=grpcs://testnet.zec.rocks:443` to read the chain from a public lightwalletd server ([testnet.md](testnet.md#needs)).
 - **Memory:** about 1 GB free beyond the node. The services idle at under 50 MB each, but building a proof briefly takes a few hundred MB. On a separate droplet, 2 GB of RAM and 1 vCPU is plenty.
 - **Disk and system:** a few MB of disk, and x86_64 Debian 12+ or Ubuntu 23.04+ with systemd. Caddy is installed from its official apt repository.
 - **A name:** either a domain with an A record pointing at the droplet's IP, or the IP itself through sslip.io (`203-0-113-5.sslip.io` resolves to 203.0.113.5). Caddy gets a certificate for either.

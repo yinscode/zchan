@@ -5,7 +5,6 @@
 //! and can run on another machine.
 
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 
 use crate::{node::Node, tx::Final, txid_hex, Error, Result};
 
@@ -74,24 +73,14 @@ impl Kit {
             return Ok(self.status.clone());
         }
         let tip = node.height().await?;
-        for h in self.scanned_to + 1..=tip {
-            let block = node.call("getblock", json!([h.to_string(), 2])).await?;
-            for t in block["tx"].as_array().cloned().unwrap_or_default() {
-                let spends = t["vin"].as_array().is_some_and(|vin| {
-                    vin.iter().any(|i| {
-                        i["txid"] == self.funding_txid.as_str()
-                            && i["vout"].as_u64() == Some(self.funding_index as u64)
-                    })
-                });
-                if spends {
-                    let txid = t["txid"].as_str().unwrap_or_default().to_string();
-                    let by_refund = txid == self.refund_txid;
-                    self.status = Status::Settled { txid, height: h, by_refund };
-                    self.scanned_to = h;
-                    return Ok(self.status.clone());
-                }
+        if tip > self.scanned_to {
+            if let Some((txid, height)) = node.spend_of(&self.funding_txid, self.funding_index, self.scanned_to + 1, tip).await? {
+                let by_refund = txid == self.refund_txid;
+                self.status = Status::Settled { txid, height, by_refund };
+                self.scanned_to = height;
+                return Ok(self.status.clone());
             }
-            self.scanned_to = h;
+            self.scanned_to = tip;
         }
         if self.status == Status::Watching && tip >= self.refund_height {
             let raw = hex::decode(&self.refund_hex).map_err(|e| Error::Build(e.to_string()))?;

@@ -109,7 +109,10 @@ Both channels reconciled on the solver before closing.
 
 ## Needs
 
-- A Zakura testnet JSON-RPC endpoint with `getaddressutxos`, `getrawtransaction` (verbose) and `z_gettreestate`, given as `ZCHAN_NODE_URL`. Never commit it.
+- A view of the chain, given as `ZCHAN_NODE_URL`. Either of:
+  - **A lightwalletd server,** such as `grpcs://testnet.zec.rocks:443`. No node to run. It is a shared public server, so zchan asks for the tip at most once per block time (25 s; `ZCHAN_BLOCK_SECS` to change), keeps what it has already read, and backs off when the server is busy. A new block is therefore seen up to 25 s late.
+  - **A Zakura testnet JSON-RPC endpoint** (`http://…`) with `getaddressutxos`, `getrawtransaction` (verbose) and `z_gettreestate`. Never commit it.
+- To check a lightwalletd server serves everything zchan reads: `cargo run -p zchan-tx --example lwd_check -- grpcs://testnet.zec.rocks:443`. Add a node's JSON-RPC URL as a second argument to compare the two.
 - About 0.006 TAZ in total: solver 0.004, agent-1 0.0012, agent-2 0.0006.
 
 ## Run

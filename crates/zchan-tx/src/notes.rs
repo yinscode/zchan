@@ -15,7 +15,7 @@ use orchard::{
     Note,
 };
 use serde_json::json;
-use zcash_note_encryption::try_note_decryption;
+use zcash_note_encryption::{try_compact_note_decryption, try_note_decryption};
 use zcash_primitives::{merkle_tree::read_commitment_tree, transaction::Transaction};
 use zcash_protocol::consensus::BranchId;
 
@@ -47,10 +47,9 @@ type Act = orchard::Action<orchard::primitives::redpallas::Signature<orchard::pr
 
 /// Every Ironwood action of a block, in tree order.
 async fn block_actions(node: &Node, h: u32) -> Result<Vec<([u8; 32], usize, Act)>> {
-    let block = node.block(h).await?;
     let mut out = vec![];
-    for txid in block["tx"].as_array().cloned().unwrap_or_default() {
-        let raw = node.call("getrawtransaction", json!([txid.as_str().unwrap_or_default(), 0])).await?;
+    for txid in node.ironwood_txids(h).await? {
+        let raw = node.call("getrawtransaction", json!([txid, 0])).await?;
         let raw = hex::decode(raw.as_str().unwrap_or_default()).map_err(|e| Error::Rpc(e.to_string()))?;
         let Some(t) = parse_tx(&raw) else { continue };
         let id = *t.txid().as_ref();
@@ -248,6 +247,9 @@ impl Scanner {
             .iter()
             .map(|s| PreparedIncomingViewingKey::new(&fvk.to_ivk(*s)))
             .collect();
+        if node.is_lightwalletd() {
+            return self.update_compact(node, fvk, &ivks, to).await;
+        }
         // Blocks are fetched 16 at a time and processed in height order.
         use futures::StreamExt;
         let heights = self.grown(node, to).await?;
@@ -274,6 +276,58 @@ impl Scanner {
         }
         if orchard::Anchor::from(self.tree.root()) != node.ironwood_anchor(to).await? {
             return Err(Error::Build(format!("scanned tree differs from the node's at {to}")));
+        }
+        self.scanned_to = to;
+        Ok(())
+    }
+
+    /// `update` over lightwalletd: compact blocks, a thousand heights per request,
+    /// instead of a request per block and per transaction. A compact action carries what
+    /// the tree, the nullifier check and the note itself need.
+    async fn update_compact(&mut self, node: &Node, fvk: &FullViewingKey, ivks: &[PreparedIncomingViewingKey], to: u32) -> Result<()> {
+        use orchard::note_encryption::CompactAction;
+        fn arr<const N: usize>(b: &[u8], what: &str) -> Result<[u8; N]> {
+            b.try_into().map_err(|_| Error::Rpc(format!("compact action: {what} is {} bytes", b.len())))
+        }
+        let from = self.scanned_to;
+        let mut next = from + 1;
+        while next <= to {
+            let end = to.min(next + crate::lwd::RANGE - 1);
+            let blocks = node.ironwood_blocks(next, end).await?.ok_or(Error::Build("not a lightwalletd server".into()))?;
+            for b in &blocks {
+                for t in &b.vtx {
+                    let txid: [u8; 32] = arr(&t.txid, "txid")?;
+                    for (i, a) in t.ironwood_actions.iter().enumerate() {
+                        let nf = Option::<Nullifier>::from(Nullifier::from_bytes(&arr(&a.nullifier, "nullifier")?))
+                            .ok_or(Error::Rpc("compact action: nullifier".into()))?;
+                        let cmx_bytes: [u8; 32] = arr(&a.cmx, "cmx")?;
+                        let cmx = Option::<ExtractedNoteCommitment>::from(ExtractedNoteCommitment::from_bytes(&cmx_bytes))
+                            .ok_or(Error::Rpc("compact action: cmx".into()))?;
+                        let epk = zcash_note_encryption::EphemeralKeyBytes(arr(&a.ephemeral_key, "ephemeral key")?);
+                        let ca = CompactAction::from_parts(nf, cmx, epk, arr(&a.ciphertext, "ciphertext")?);
+                        self.notes.retain(|t| t.nf != nf);
+                        let l = leaf(&cmx_bytes)?;
+                        self.tree.append(l).map_err(|_| Error::Build("tree full".into()))?;
+                        for t in &mut self.notes {
+                            t.witness.append(l).map_err(|_| Error::Build("witness full".into()))?;
+                        }
+                        let domain = IronwoodDomain::for_compact_action(&ca);
+                        for ivk in ivks {
+                            if let Some((note, _)) = try_compact_note_decryption(&domain, ivk, &ca) {
+                                let witness = IncrementalWitness::from_tree(self.tree.clone())
+                                    .ok_or(Error::Build("witness of an empty tree".into()))?;
+                                let nf = note.nullifier(fvk);
+                                self.notes.push(Tracked { owned: OwnedNote { note, height: b.height as u32, txid, action: i }, nf, witness });
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            next = end + 1;
+        }
+        if orchard::Anchor::from(self.tree.root()) != node.ironwood_anchor(to).await? {
+            return Err(Error::Build(format!("scanned tree differs from the server's at {to} (scanned from {from})")));
         }
         self.scanned_to = to;
         Ok(())
