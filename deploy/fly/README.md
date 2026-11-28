@@ -25,6 +25,8 @@ about 7 seconds. Nothing watches the chain while it is stopped, so:
   (`zchan-playground-wake`) whose one machine runs once a day, asks for `/api/info` every
   30 seconds for six minutes, and exits. That keeps the main machine up long enough to
   scan its wallets and settle what is due.
+  The GitHub workflow `.github/workflows/wake.yml` does the same once it is on the
+  default branch; with it running, the wake app can be deleted.
 - **Merchants close a day early.** `ZCHAN_MERCHANT_CLOSE_MARGIN = "4000"` in `fly.toml`
   makes each merchant close its channel 4,000 blocks before the lock height, more than
   the blocks between two wake-ups.

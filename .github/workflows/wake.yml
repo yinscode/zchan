@@ -1,0 +1,27 @@
+# Wakes the zchan services on Fly.io once a day. The machine stops when idle
+# (deploy/fly/fly.toml), and nothing watches the chain while it is stopped. Asking for
+# /api/info every 30 seconds for six minutes keeps it awake long enough to scan its
+# wallets and for merchants to close channels near their lock height.
+#
+# GitHub runs schedules only from the default branch, may start them late, and turns
+# them off after 60 days without activity in the repository. deploy/fly/wake.sh does
+# the same job from a scheduled Fly machine.
+name: wake
+on:
+  schedule:
+    - cron: "23 5 * * *" # daily, 05:23 UTC
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Keep the playground awake for six minutes
+        run: |
+          ok=0
+          for i in $(seq 1 12); do
+            if curl -sf -m 30 -o /dev/null https://zchan-playground.fly.dev/api/info; then ok=$((ok + 1)); echo awake; else echo "no answer"; fi
+            sleep 30
+          done
+          [ "$ok" -ge 6 ] || { echo "the playground answered only $ok of 12 times"; exit 1; }
