@@ -63,7 +63,7 @@ never sleeps, because merchants close their channels before the lock height.
    ```
 
    ```bash
-   fly machine restart --app zchan-playground && rm /tmp/zchan-state.tgz
+   fly apps restart zchan-playground && rm /tmp/zchan-state.tgz
    ```
 
    The local copy is now a stale backup; don't start it again.
@@ -105,10 +105,11 @@ Topping up the house and renewing merchant channels are the commands in
 is `$ZCHAN_ADMIN_TOKEN`, the node is `$ZCHAN_NODE_URL`, and wallet commands run as the
 `zchan` user: `setpriv --reuid=zchan --regid=zchan --init-groups /opt/zchan/bin/zchan-agent …`.
 
-**Daily wallet scan.** `start.sh` scans the house and solver wallets ten minutes after
-the machine starts and every 24 hours after that, in place of the droplet's cron job.
+**Daily wallet scan.** `start.sh` scans the house and solver wallets half a minute
+after the machine starts and every 24 hours after that, in place of the droplet's cron job.
 Look for `wallet scan` in the logs.
 
 **Wallets that have been idle.** A wallet catches up through block ranges of 1,000
 heights. Five weeks took 130 requests and about 20 minutes over `testnet.zec.rocks`.
-Until a wallet has caught up, its balance and its sends wait.
+Until a wallet has caught up, its balance and its sends wait; progress is stored every
+5,000 blocks, so a restart does not lose it.

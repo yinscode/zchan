@@ -20,6 +20,9 @@ use zchan_tx::{
 
 use zchan_tx::node::TESTNET_GENESIS;
 
+/// Blocks a shielded scan covers before its progress is stored.
+const SCAN_STEP: u32 = 5_000;
+
 use crate::{
     store::{self, Store},
     Error, Result,
@@ -224,11 +227,19 @@ impl Ctx {
             Some(b) => zchan_tx::notes::Scanner::from_bytes(&b)?,
             None => zchan_tx::notes::Scanner::start(&self.node, self.shielded_from().await?).await?,
         };
+        // A long catch-up is stored every SCAN_STEP blocks: the request that started it
+        // may be gone before it ends, and the next one picks up from there.
         let tip = self.tip().await?;
-        sc.update(&self.node, &self.wallet.shielded_fvk(), tip).await?;
-        let bytes = hex::encode(sc.to_bytes()?);
-        self.store.tx(|c| store::meta_set(c, "shielded_scan", &bytes))?;
-        Ok(sc)
+        let fvk = self.wallet.shielded_fvk();
+        loop {
+            let to = tip.min(sc.scanned_to.saturating_add(SCAN_STEP));
+            sc.update(&self.node, &fvk, to).await?;
+            let bytes = hex::encode(sc.to_bytes()?);
+            self.store.tx(|c| store::meta_set(c, "shielded_scan", &bytes))?;
+            if sc.scanned_to >= tip {
+                return Ok(sc);
+            }
+        }
     }
 
     /// Unspent, confirmed Ironwood notes of this party's shielded account.

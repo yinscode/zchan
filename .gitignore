@@ -9,3 +9,4 @@ deploy/dist/
 /motion/public/vo
 deploy/fly/.stage/
 deploy/vercel/.stage/
+deploy/vercel/project.json

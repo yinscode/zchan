@@ -30,11 +30,12 @@ keep() { ( trap 'kill $child 2>/dev/null; exit 0' INT TERM; while true; do "$@" 
 keep as_zchan /usr/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
 for s in "${SERVICES[@]}"; do keep as_zchan /opt/zchan/run.sh "$s"; done
 
-# The daily wallet scan (deploy/zchan-scan.cron on a droplet): ten minutes after start,
-# then every 24 hours, so an idle house or solver wallet never falls far behind.
+# The wallet scan (deploy/zchan-scan.cron on a droplet): half a minute after start, then
+# every 24 hours, so an idle house or solver wallet never falls far behind. The first one
+# also brings uploaded wallets up to the tip before anyone opens the playground.
 (
   trap 'exit 0' INT TERM
-  sleep 600 & wait $!
+  sleep 30 & wait $!
   while true; do
     for d in playground/house solver; do
       [ -d "$STATE/$d" ] || continue
