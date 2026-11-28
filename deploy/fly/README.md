@@ -15,8 +15,23 @@ same wallets in two places: both copies would sign channel states with the same 
 
 Inside the machine, `start.sh` runs each service through the droplet's own
 [`run.sh`](../run.sh) and restarts any that exits. Caddy listens on `:8080` and forwards
-only `/api/*` to the playground; the solver and merchants stay on localhost. The machine
-never sleeps, because merchants close their channels before the lock height.
+only `/api/*` to the playground; the solver and merchants stay on localhost.
+
+**It stops when idle.** Fly stops the machine a minute or two after the last request and
+starts it on the next one (`auto_stop_machines = "stop"`); a first request then takes
+about 7 seconds. Nothing watches the chain while it is stopped, so:
+
+- **A daily wake-up.** `deploy/fly/wake.sh` creates a second, tiny app
+  (`zchan-playground-wake`) whose one machine runs once a day, asks for `/api/info` every
+  30 seconds for six minutes, and exits. That keeps the main machine up long enough to
+  scan its wallets and settle what is due.
+- **Merchants close a day early.** `ZCHAN_MERCHANT_CLOSE_MARGIN = "4000"` in `fly.toml`
+  makes each merchant close its channel 4,000 blocks before the lock height, more than
+  the blocks between two wake-ups.
+- **A judge's open channel is not covered.** Its lock is 2,000 blocks. If the machine
+  sleeps through it, the judge's refund wins and the house bears the payments made on it.
+
+`fly.toml` says how to keep the machine always on instead.
 
 ## First deploy
 
@@ -76,7 +91,13 @@ never sleeps, because merchants close their channels before the lock height.
 
    Then attach the domain to the Vercel project and point its DNS at Vercel.
 
-5. **Check:**
+5. **Create the daily wake-up** (once):
+
+   ```bash
+   deploy/fly/wake.sh
+   ```
+
+6. **Check:**
 
    ```bash
    curl -s https://zchan-playground.fly.dev/api/info
@@ -107,6 +128,7 @@ is `$ZCHAN_ADMIN_TOKEN`, the node is `$ZCHAN_NODE_URL`, and wallet commands run 
 
 **Daily wallet scan.** `start.sh` scans the house and solver wallets half a minute
 after the machine starts and every 24 hours after that, in place of the droplet's cron job.
+A machine that stops when idle is scanned each time it starts.
 Look for `wallet scan` in the logs.
 
 **Wallets that have been idle.** A wallet catches up through block ranges of 1,000
